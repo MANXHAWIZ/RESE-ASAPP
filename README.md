@@ -23,7 +23,7 @@ Abre http://localhost:3000. Ejemplo: http://localhost:3000/r/cafe-la-esquina
 
 1. Importa este repositorio en vercel.com.
 2. Variables: `PANEL_PASSWORD` (obligatoria), `NEXT_PUBLIC_APP_URL` (tu dominio).
-3. Para guardar datos de verdad: crea un proyecto en Supabase, ejecuta `supabase/migrations/0001_init.sql` en el editor SQL y agrega `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
+3. Para guardar datos de verdad: agrega la integración de Supabase desde la pestaña **Storage** de Vercel (crea `SUPABASE_URL` y `SUPABASE_SECRET_KEY`), ejecuta `supabase/migrations/0001_init.sql` en el SQL Editor de Supabase y vuelve a publicar (**Redeploy**).
 
 ## Stack
 

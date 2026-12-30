@@ -2,13 +2,22 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getStore, isDatabaseConfigured } from "@/lib/store";
+import { DatabaseError } from "@/lib/store/db-error";
+import type { Business } from "@/lib/types";
 import { NewBusinessForm } from "./new-business-form";
 
 export const metadata = { title: "Panel · Reseñas App" };
 
 async function BusinessList() {
   await connection(); // siempre datos frescos, nunca prerenderizados
-  const businesses = await getStore().listBusinesses();
+  let businesses: Business[];
+  try {
+    businesses = await getStore().listBusinesses();
+  } catch (err) {
+    if (!(err instanceof DatabaseError)) throw err;
+    console.error(err);
+    return <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{err.message}</p>;
+  }
   if (businesses.length === 0) return <p className="text-zinc-500">Aún no hay negocios.</p>;
   return (
     <ul className="divide-y divide-zinc-100 rounded-2xl bg-white ring-1 ring-black/5">

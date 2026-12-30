@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Business, Feedback } from "../types";
 import type { Store } from "./index";
+import { DatabaseError } from "./db-error";
 
 type BusinessRow = {
   id: string;
@@ -39,26 +40,26 @@ const toFeedback = (r: FeedbackRow): Feedback => ({
 });
 
 /** Base de datos real (Supabase / Postgres). Ver supabase/migrations. Solo se usa en el servidor. */
-export function createSupabaseStore(url: string, serviceRoleKey: string): Store {
-  const db = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
+export function createSupabaseStore(url: string, secretKey: string): Store {
+  const db = createClient(url, secretKey, { auth: { persistSession: false } });
 
   async function count(table: string, businessId: string, type?: string): Promise<number> {
     let q = db.from(table).select("*", { count: "exact", head: true }).eq("business_id", businessId);
     if (type) q = q.eq("type", type);
     const { count: n, error } = await q;
-    if (error) throw error;
+    if (error) throw new DatabaseError(error);
     return n ?? 0;
   }
 
   return {
     async listBusinesses() {
       const { data, error } = await db.from("businesses").select("*").order("name");
-      if (error) throw error;
+      if (error) throw new DatabaseError(error);
       return (data as BusinessRow[]).map(toBusiness);
     },
     async getBusinessBySlug(slug) {
       const { data, error } = await db.from("businesses").select("*").eq("slug", slug).maybeSingle();
-      if (error) throw error;
+      if (error) throw new DatabaseError(error);
       return data ? toBusiness(data as BusinessRow) : null;
     },
     async createBusiness(input) {
@@ -69,7 +70,7 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
         .single();
       if (error) {
         if (error.code === "23505") throw new Error("Ya existe un negocio con ese enlace.");
-        throw error;
+        throw new DatabaseError(error);
       }
       return toBusiness(data as BusinessRow);
     },
@@ -81,7 +82,7 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
         contact: input.contact,
         employee: input.employee,
       });
-      if (error) throw error;
+      if (error) throw new DatabaseError(error);
     },
     async listFeedback(businessId) {
       const { data, error } = await db
@@ -90,12 +91,12 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): Store 
         .eq("business_id", businessId)
         .order("created_at", { ascending: false })
         .limit(200);
-      if (error) throw error;
+      if (error) throw new DatabaseError(error);
       return (data as FeedbackRow[]).map(toFeedback);
     },
     async recordEvent(businessId, type, employee) {
       const { error } = await db.from("events").insert({ business_id: businessId, type, employee });
-      if (error) throw error;
+      if (error) throw new DatabaseError(error);
     },
     async getStats(businessId) {
       const [visits, googleClicks, feedback] = await Promise.all([
