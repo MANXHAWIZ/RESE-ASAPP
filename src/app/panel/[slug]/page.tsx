@@ -5,6 +5,7 @@ import { getStore } from "@/lib/store";
 import { googleReviewUrl } from "@/lib/google";
 import { cleanEmployee } from "@/lib/slug";
 import { appBaseUrl, reviewPath } from "@/lib/url";
+import { GoogleReviews } from "./google-reviews";
 
 export const metadata = { title: "Negocio · Reseñas App" };
 
@@ -12,7 +13,7 @@ const dateFmt = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyl
 
 async function BusinessDetail({ params, searchParams }: PageProps<"/panel/[slug]">) {
   const { slug } = await params;
-  const { e } = await searchParams;
+  const { e, google } = await searchParams;
   const store = getStore();
   const business = await store.getBusinessBySlug(slug);
   if (!business) notFound();
@@ -67,6 +68,10 @@ async function BusinessDetail({ params, searchParams }: PageProps<"/panel/[slug]
           </p>
         </div>
       </section>
+
+      <Suspense fallback={<div className="mt-8 h-40 animate-pulse rounded-2xl bg-white" />}>
+        <GoogleReviews business={business} notice={typeof google === "string" ? google : null} />
+      </Suspense>
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-semibold text-zinc-800">Mensajes privados</h2>

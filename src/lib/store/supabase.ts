@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Business, Feedback } from "../types";
+import type { Business, Feedback, GoogleReview } from "../types";
 import type { Store } from "./index";
 import { DatabaseError } from "./db-error";
 
@@ -10,6 +10,22 @@ type BusinessRow = {
   google_place_id: string | null;
   city: string | null;
   created_at: string;
+  // Opcionales: no existen hasta ejecutar la migración 0002.
+  google_connection_id?: string | null;
+  google_location?: string | null;
+  google_rating?: number | null;
+  google_review_count?: number | null;
+  google_synced_at?: string | null;
+};
+type ConnectionRow = { id: string; email: string; refresh_token_encrypted: string };
+type ReviewRow = {
+  review_id: string;
+  rating: number;
+  comment: string | null;
+  author: string | null;
+  reply: string | null;
+  created_at: string;
+  updated_at: string;
 };
 type FeedbackRow = {
   id: string;
@@ -28,6 +44,20 @@ const toBusiness = (r: BusinessRow): Business => ({
   googlePlaceId: r.google_place_id,
   city: r.city,
   createdAt: r.created_at,
+  googleConnectionId: r.google_connection_id ?? null,
+  googleLocation: r.google_location ?? null,
+  googleRating: r.google_rating ?? null,
+  googleReviewCount: r.google_review_count ?? null,
+  googleSyncedAt: r.google_synced_at ?? null,
+});
+const toReview = (r: ReviewRow): GoogleReview => ({
+  reviewId: r.review_id,
+  rating: r.rating,
+  comment: r.comment,
+  author: r.author,
+  reply: r.reply,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
 });
 const toFeedback = (r: FeedbackRow): Feedback => ({
   id: r.id,
@@ -105,6 +135,71 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
         count("feedback", businessId),
       ]);
       return { visits, googleClicks, feedback };
+    },
+    async listGoogleConnections() {
+      const { data, error } = await db.from("google_connections").select("*").order("created_at");
+      if (error) throw new DatabaseError(error);
+      return (data as ConnectionRow[]).map((r) => ({ id: r.id, email: r.email, refreshTokenEncrypted: r.refresh_token_encrypted }));
+    },
+    async saveGoogleConnection(input) {
+      const { error } = await db
+        .from("google_connections")
+        .upsert({ email: input.email, refresh_token_encrypted: input.refreshTokenEncrypted }, { onConflict: "email" });
+      if (error) throw new DatabaseError(error);
+    },
+    async linkGoogleLocation(businessId, link) {
+      const removed = await db.from("google_reviews").delete().eq("business_id", businessId);
+      if (removed.error) throw new DatabaseError(removed.error);
+      const { error } = await db
+        .from("businesses")
+        .update({
+          google_connection_id: link.connectionId,
+          google_location: link.location,
+          google_place_id: link.placeId,
+          google_rating: null,
+          google_review_count: null,
+          google_synced_at: null,
+        })
+        .eq("id", businessId);
+      if (error) throw new DatabaseError(error);
+    },
+    async saveGoogleReviews(businessId, { reviews, complete, rating, count: total }) {
+      const syncedAt = new Date().toISOString();
+      for (let i = 0; i < reviews.length; i += 500) {
+        const { error } = await db.from("google_reviews").upsert(
+          reviews.slice(i, i + 500).map((r) => ({
+            business_id: businessId,
+            review_id: r.reviewId,
+            rating: r.rating,
+            comment: r.comment,
+            author: r.author,
+            reply: r.reply,
+            created_at: r.createdAt,
+            updated_at: r.updatedAt,
+            synced_at: syncedAt,
+          })),
+        );
+        if (error) throw new DatabaseError(error);
+      }
+      if (complete) {
+        const { error } = await db.from("google_reviews").delete().eq("business_id", businessId).lt("synced_at", syncedAt);
+        if (error) throw new DatabaseError(error);
+      }
+      const { error } = await db
+        .from("businesses")
+        .update({ google_rating: rating, google_review_count: total, google_synced_at: syncedAt })
+        .eq("id", businessId);
+      if (error) throw new DatabaseError(error);
+    },
+    async listGoogleReviews(businessId, limit) {
+      const { data, error } = await db
+        .from("google_reviews")
+        .select("*")
+        .eq("business_id", businessId)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw new DatabaseError(error);
+      return (data as ReviewRow[]).map(toReview);
     },
   };
 }

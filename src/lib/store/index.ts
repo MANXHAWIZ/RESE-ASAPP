@@ -1,10 +1,13 @@
 import "server-only";
-import type { Business, BusinessStats, EventType, Feedback } from "../types";
+import type { Business, BusinessStats, EventType, Feedback, GoogleConnection, GoogleReview } from "../types";
 import { memoryStore } from "./memory";
 import { createSupabaseStore } from "./supabase";
 
 export type NewBusiness = { name: string; slug: string; googlePlaceId: string | null; city: string | null };
 export type NewFeedback = Omit<Feedback, "id" | "createdAt">;
+export type GoogleLink = { connectionId: string; location: string; placeId: string | null };
+/** `complete`: la lista trae todas las reseñas, así que las que falten fueron borradas en Google. */
+export type GoogleSnapshot = { reviews: GoogleReview[]; complete: boolean; rating: number | null; count: number };
 
 export interface Store {
   listBusinesses(): Promise<Business[]>;
@@ -14,6 +17,13 @@ export interface Store {
   listFeedback(businessId: string): Promise<Feedback[]>;
   recordEvent(businessId: string, type: EventType, employee: string | null): Promise<void>;
   getStats(businessId: string): Promise<BusinessStats>;
+  listGoogleConnections(): Promise<GoogleConnection[]>;
+  /** Guarda la cuenta o, si ya existía, renueva su permiso. */
+  saveGoogleConnection(input: Omit<GoogleConnection, "id">): Promise<void>;
+  /** Asocia el negocio con su perfil de Google y borra las reseñas del perfil anterior. */
+  linkGoogleLocation(businessId: string, link: GoogleLink): Promise<void>;
+  saveGoogleReviews(businessId: string, snapshot: GoogleSnapshot): Promise<void>;
+  listGoogleReviews(businessId: string, limit: number): Promise<GoogleReview[]>;
 }
 
 /** Clave de servidor de Supabase: la nueva (sb_secret_…, la que pone la integración de Vercel) o la antigua service_role. */
