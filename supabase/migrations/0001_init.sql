@@ -1,7 +1,5 @@
 -- Esquema inicial: negocios, comentarios privados y eventos (visitas por QR/NFC y clics a Google).
--- La app accede solo desde el servidor con la service role key; RLS activo y sin políticas públicas.
-
-create extension if not exists pgcrypto;
+-- La app accede solo desde el servidor con la clave secreta (rol service_role); RLS activo y sin políticas públicas.
 
 create table if not exists businesses (
   id uuid primary key default gen_random_uuid(),
@@ -35,3 +33,12 @@ create index if not exists events_business_idx on events (business_id, type, cre
 alter table businesses enable row level security;
 alter table feedback enable row level security;
 alter table events enable row level security;
+
+-- Los proyectos nuevos de Supabase ya no dan estos permisos automáticamente.
+grant select, insert, update, delete on businesses, feedback, events to service_role;
+revoke all on businesses, feedback, events from anon, authenticated;
+
+-- Negocio de ejemplo que enlaza la página de inicio.
+insert into businesses (slug, name, city)
+values ('cafe-la-esquina', 'Café La Esquina', 'Medellín')
+on conflict (slug) do nothing;

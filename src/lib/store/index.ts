@@ -16,9 +16,14 @@ export interface Store {
   getStats(businessId: string): Promise<BusinessStats>;
 }
 
+/** Clave de servidor de Supabase: la nueva (sb_secret_…, la que pone la integración de Vercel) o la antigua service_role. */
+function supabaseKey(): string | undefined {
+  return process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+}
+
 /** true si hay base de datos Supabase configurada; si no, la app corre en modo demo (memoria). */
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return Boolean(process.env.SUPABASE_URL && supabaseKey());
 }
 
 let cached: Store | null = null;
@@ -26,7 +31,7 @@ let cached: Store | null = null;
 export function getStore(): Store {
   if (cached) return cached;
   cached = isDatabaseConfigured()
-    ? createSupabaseStore(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+    ? createSupabaseStore(process.env.SUPABASE_URL!, supabaseKey()!)
     : memoryStore;
   return cached;
 }
