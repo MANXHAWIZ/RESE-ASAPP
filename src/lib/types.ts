@@ -6,6 +6,24 @@ export type Business = {
   googlePlaceId: string | null;
   city: string | null;
   createdAt: string;
+  /** Cuenta de Google conectada y perfil (locations/123) de donde se traen las reseñas. */
+  googleConnectionId: string | null;
+  googleLocation: string | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
+  googleSyncedAt: string | null;
+};
+
+export type GoogleConnection = { id: string; email: string; refreshTokenEncrypted: string };
+
+export type GoogleReview = {
+  reviewId: string;
+  rating: number;
+  comment: string | null;
+  author: string | null;
+  reply: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type Feedback = {
