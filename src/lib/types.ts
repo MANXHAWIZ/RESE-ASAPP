@@ -36,6 +36,10 @@ export type Feedback = {
   createdAt: string;
 };
 
+/** Celular que activó los avisos (suscripción Web Push). */
+export type PushTarget = { endpoint: string; p256dh: string; auth: string };
+export type PushKeys = { publicKey: string; privateKey: string };
+
 export type EventType = "visit" | "google_click" | "feedback";
 
 export type BusinessStats = {

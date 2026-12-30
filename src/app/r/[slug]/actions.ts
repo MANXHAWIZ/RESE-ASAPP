@@ -1,7 +1,10 @@
 "use server";
 
+import { after } from "next/server";
+import { notifyAll } from "@/lib/push/send";
 import { getStore } from "@/lib/store";
 import { cleanEmployee } from "@/lib/slug";
+import { appBaseUrl } from "@/lib/url";
 
 export type FeedbackState = { status: "idle" | "ok" | "error"; message?: string };
 
@@ -27,5 +30,11 @@ export async function sendFeedback(_prev: FeedbackState, formData: FormData): Pr
   const employee = cleanEmployee(String(formData.get("e") ?? ""));
   await store.addFeedback({ businessId: business.id, rating, message, contact: contact || null, employee });
   await store.recordEvent(business.id, "feedback", employee);
+
+  // Después de responderle al cliente, para que no espere por el envío del aviso.
+  const appUrl = await appBaseUrl();
+  const stars = rating ? `${"★".repeat(rating)}${"☆".repeat(5 - rating)} ` : "";
+  const preview = message.length > 160 ? `${message.slice(0, 160)}…` : message;
+  after(() => notifyAll({ title: `Nuevo mensaje en ${business.name}`, body: stars + preview, url: `/panel/${business.slug}` }, appUrl));
   return { status: "ok" };
 }

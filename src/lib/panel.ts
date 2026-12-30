@@ -1,11 +1,10 @@
 import "server-only";
-import { headers } from "next/headers";
-import { checkPanelAuth } from "./auth";
+import { cookies } from "next/headers";
+import { checkPanelAuth, SESSION_COOKIE } from "./auth";
 
-/** Las Server Actions del panel vuelven a verificar la contraseña (no basta con el proxy). */
+/** Las Server Actions del panel vuelven a verificar la sesión (no basta con el proxy). */
 export async function requirePanel(): Promise<void> {
-  const h = await headers();
-  if (checkPanelAuth(h.get("authorization")) !== "ok") {
+  if (checkPanelAuth((await cookies()).get(SESSION_COOKIE)?.value) !== "ok") {
     throw new Error("No autorizado");
   }
 }
