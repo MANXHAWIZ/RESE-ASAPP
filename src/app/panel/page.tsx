@@ -5,6 +5,7 @@ import { getStore, isDatabaseConfigured } from "@/lib/store";
 import { DatabaseError } from "@/lib/store/db-error";
 import type { Business } from "@/lib/types";
 import { NewBusinessForm } from "./new-business-form";
+import { Notifications } from "./notifications";
 
 export const metadata = { title: "Panel · Reseñas App" };
 
@@ -36,6 +37,11 @@ async function BusinessList() {
   );
 }
 
+async function FreshNotifications() {
+  await connection();
+  return <Notifications />;
+}
+
 export default function PanelPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
@@ -51,6 +57,11 @@ export default function PanelPage() {
           <BusinessList />
         </Suspense>
       </section>
+      <div className="mt-8">
+        <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-white" />}>
+          <FreshNotifications />
+        </Suspense>
+      </div>
       <section className="mt-10 rounded-2xl bg-white p-6 ring-1 ring-black/5">
         <h2 className="mb-4 text-lg font-semibold text-zinc-800">Agregar negocio</h2>
         <NewBusinessForm />

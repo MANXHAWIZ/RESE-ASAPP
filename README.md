@@ -8,6 +8,7 @@ SaaS para que negocios en Colombia consigan más reseñas en Google con QR y NFC
 - **QR por negocio** `/api/qr/<negocio>?format=png|svg`, también por empleado con `&e=nombre`.
 - **Panel** `/panel` (con contraseña): crear negocios, ver y descargar su QR, visitas, clics a Google y mensajes privados.
 - **Reseñas de Google en el panel**: se conecta la cuenta que administra el negocio y se copian nota, estrellas, texto, autor y respuesta. Necesita que Google apruebe el acceso a la API.
+- **Avisos en el celular**: el panel se instala como app (PWA) y envía una notificación por cada mensaje privado. Necesita `supabase/migrations/0003_push.sql`; las llaves de envío se crean solas.
 - Base de datos **Supabase**. Si no está configurada, la app corre en **modo demo** con datos en memoria.
 
 ## Correrlo en tu computador

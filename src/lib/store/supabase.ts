@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Business, Feedback, GoogleReview } from "../types";
+import type { Business, Feedback, GoogleReview, PushTarget } from "../types";
 import type { Store } from "./index";
 import { DatabaseError } from "./db-error";
 
@@ -200,6 +200,35 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
         .limit(limit);
       if (error) throw new DatabaseError(error);
       return (data as ReviewRow[]).map(toReview);
+    },
+    async getPushKeys(create) {
+      const read = async () => {
+        const { data, error } = await db.from("push_keys").select("public_key, private_key").maybeSingle();
+        if (error) throw new DatabaseError(error);
+        return data && { publicKey: data.public_key as string, privateKey: data.private_key as string };
+      };
+      const existing = await read();
+      if (existing) return existing;
+      const keys = create();
+      // Si dos visitas las crean a la vez, gana la primera y ambas leen la misma.
+      const { error } = await db
+        .from("push_keys")
+        .upsert({ id: true, public_key: keys.publicKey, private_key: keys.privateKey }, { onConflict: "id", ignoreDuplicates: true });
+      if (error) throw new DatabaseError(error);
+      return (await read()) ?? keys;
+    },
+    async listPushTargets() {
+      const { data, error } = await db.from("push_subscriptions").select("endpoint, p256dh, auth");
+      if (error) throw new DatabaseError(error);
+      return data as PushTarget[];
+    },
+    async savePushTarget(target) {
+      const { error } = await db.from("push_subscriptions").upsert(target, { onConflict: "endpoint" });
+      if (error) throw new DatabaseError(error);
+    },
+    async deletePushTarget(endpoint) {
+      const { error } = await db.from("push_subscriptions").delete().eq("endpoint", endpoint);
+      if (error) throw new DatabaseError(error);
     },
   };
 }

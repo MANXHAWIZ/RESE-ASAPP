@@ -1,4 +1,4 @@
-import type { Business, BusinessStats, EventType, Feedback, GoogleConnection, GoogleReview } from "../types";
+import type { Business, BusinessStats, EventType, Feedback, GoogleConnection, GoogleReview, PushKeys, PushTarget } from "../types";
 import type { NewBusiness, NewFeedback, Store } from "./index";
 
 /**
@@ -12,6 +12,8 @@ type State = {
   events: Event[];
   connections: GoogleConnection[];
   reviews: Map<string, GoogleReview[]>;
+  pushKeys: PushKeys | null;
+  pushTargets: PushTarget[];
 };
 
 const NO_GOOGLE = { googleConnectionId: null, googleLocation: null, googleRating: null, googleReviewCount: null, googleSyncedAt: null };
@@ -30,6 +32,8 @@ function state(): State {
       events: [],
       connections: [],
       reviews: new Map(),
+      pushKeys: null,
+      pushTargets: [],
     };
   }
   return g.__resenasDemo;
@@ -96,5 +100,19 @@ export const memoryStore: Store = {
   },
   async listGoogleReviews(businessId, limit) {
     return [...(state().reviews.get(businessId) ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+  },
+  async getPushKeys(create) {
+    return (state().pushKeys ??= create());
+  },
+  async listPushTargets() {
+    return state().pushTargets;
+  },
+  async savePushTarget(target) {
+    const s = state();
+    s.pushTargets = [...s.pushTargets.filter((t) => t.endpoint !== target.endpoint), target];
+  },
+  async deletePushTarget(endpoint) {
+    const s = state();
+    s.pushTargets = s.pushTargets.filter((t) => t.endpoint !== endpoint);
   },
 };

@@ -1,5 +1,5 @@
 import "server-only";
-import type { Business, BusinessStats, EventType, Feedback, GoogleConnection, GoogleReview } from "../types";
+import type { Business, BusinessStats, EventType, Feedback, GoogleConnection, GoogleReview, PushKeys, PushTarget } from "../types";
 import { memoryStore } from "./memory";
 import { createSupabaseStore } from "./supabase";
 
@@ -24,6 +24,11 @@ export interface Store {
   linkGoogleLocation(businessId: string, link: GoogleLink): Promise<void>;
   saveGoogleReviews(businessId: string, snapshot: GoogleSnapshot): Promise<void>;
   listGoogleReviews(businessId: string, limit: number): Promise<GoogleReview[]>;
+  /** Llaves de envío de avisos; si no existen, guarda las que devuelva `create`. */
+  getPushKeys(create: () => PushKeys): Promise<PushKeys>;
+  listPushTargets(): Promise<PushTarget[]>;
+  savePushTarget(target: PushTarget): Promise<void>;
+  deletePushTarget(endpoint: string): Promise<void>;
 }
 
 /** Clave de servidor de Supabase: la nueva (sb_secret_…, la que pone la integración de Vercel) o la antigua service_role. */
