@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+/* Toda la app se pinta con estos colores. Para cambiar de tema basta cambiar TEMA en src/lib/marca.ts. */
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-titulo: var(--font-outfit), var(--font-geist-sans), system-ui, sans-serif;
+  --color-fondo: var(--fondo);
+  --color-sobre: var(--sobre);
+  --color-sobre-suave: var(--sobre-suave);
+  --color-acento: var(--acento);
+  --color-acento-tinta: var(--acento-tinta);
+  --color-tarjeta: var(--tarjeta);
+  --color-relleno: var(--relleno);
+  --color-borde: var(--borde);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-marca: var(--marca);
+  --color-marca-tinta: var(--marca-tinta);
+  --color-enlace: var(--enlace);
+  --color-estrella: var(--estrella);
+}
+
+[data-tema="cobalto"] {
+  --fondo: #1b34f2; --sobre: #ffffff; --sobre-suave: #d3daff;
+  --acento: #ffd21f; --acento-tinta: #0b1240;
+  --tarjeta: #f4f6ff; --relleno: #e3e8ff; --borde: #bcc6f7; --tinta: #0b1240; --tinta-suave: #4d5585;
+  --marca: #1b34f2; --marca-tinta: #ffffff; --enlace: #1b34f2; --estrella: #f2a900;
+}
+[data-tema="selva"] {
+  --fondo: #0d3b2c; --sobre: #f6fbe9; --sobre-suave: #b9d3c2;
+  --acento: #c9f24a; --acento-tinta: #0a2a20;
+  --tarjeta: #f3f7e6; --relleno: #e2ecd0; --borde: #bccfb0; --tinta: #0a2a20; --tinta-suave: #4a6355;
+  --marca: #0d3b2c; --marca-tinta: #d6f76b; --enlace: #12664a; --estrella: #e89a00;
+}
+[data-tema="coral"] {
+  --fondo: #ff5f42; --sobre: #2b0b12; --sobre-suave: #4a121c;
+  --acento: #fff3d6; --acento-tinta: #2b0b12;
+  --tarjeta: #fff6ea; --relleno: #ffe6d3; --borde: #f0c0a8; --tinta: #2b0b12; --tinta-suave: #7a4a47;
+  --marca: #2b0b12; --marca-tinta: #fff3d6; --enlace: #b3260b; --estrella: #ee8d00;
+}
+
+/* Dentro de una tarjeta el texto vuelve a ser oscuro, también en botones y campos. */
+@layer components {
+  .bg-tarjeta { color: var(--tinta); }
 }

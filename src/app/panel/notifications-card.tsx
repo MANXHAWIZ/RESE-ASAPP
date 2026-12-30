@@ -6,8 +6,8 @@ import { removePush, savePush, testPush } from "./push-actions";
 type Status = "loading" | "off" | "on" | "blocked" | "install-ios" | "unsupported";
 type InstallEvent = Event & { prompt: () => Promise<unknown> };
 
-const primary = "rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60";
-const secondary = "rounded-xl border border-zinc-300 px-4 py-3 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-60";
+const primary = "rounded-xl bg-marca px-4 py-3 text-sm font-semibold text-marca-tinta hover:opacity-90 disabled:opacity-60";
+const secondary = "rounded-xl border border-borde px-4 py-3 text-sm font-semibold text-tinta hover:bg-relleno disabled:opacity-60";
 const FAILED = "No se pudieron activar los avisos. Revisa tu conexión e inténtalo de nuevo.";
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
@@ -115,17 +115,17 @@ export function NotificationsCard({ publicKey }: { publicKey: string }) {
       setStatus("off");
     });
 
-  if (status === "loading") return <div className="h-32 animate-pulse rounded-2xl bg-white" />;
+  if (status === "loading") return <div className="h-32 animate-pulse rounded-3xl bg-sobre/10" />;
 
   return (
-    <section className="rounded-2xl bg-white p-5 ring-1 ring-black/5">
-      <h2 className="text-lg font-semibold text-zinc-800">
-        Avisos en este celular {status === "on" && <span className="text-emerald-700">· Activados ✓</span>}
+    <section className="rounded-3xl bg-tarjeta p-5">
+      <h2 className="text-lg font-semibold text-tinta">
+        Avisos en este celular {status === "on" && <span className="text-enlace">· Activados ✓</span>}
       </h2>
 
       {status === "off" && (
         <>
-          <p className="mt-1 text-sm text-zinc-600">Recibe una notificación cuando un cliente te deje un mensaje, aunque la app esté cerrada.</p>
+          <p className="mt-1 text-sm text-tinta-suave">Recibe una notificación cuando un cliente te deje un mensaje, aunque la app esté cerrada.</p>
           <button onClick={activate} disabled={busy} className={`${primary} mt-4`}>{busy ? "Activando…" : "Activar avisos"}</button>
         </>
       )}
@@ -139,8 +139,8 @@ export function NotificationsCard({ publicKey }: { publicKey: string }) {
 
       {status === "install-ios" && (
         <>
-          <p className="mt-1 text-sm text-zinc-600">En el iPhone, primero se instala la app:</p>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-zinc-800">
+          <p className="mt-1 text-sm text-tinta-suave">En el iPhone, primero se instala la app:</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-tinta">
             <li>Abre esta página en <strong>Safari</strong>.</li>
             <li>Toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.</li>
             <li>Abre <strong>Reseñas</strong> desde el ícono nuevo y toca <strong>Activar avisos</strong>.</li>
@@ -149,13 +149,13 @@ export function NotificationsCard({ publicKey }: { publicKey: string }) {
       )}
 
       {status === "blocked" && (
-        <p className="mt-1 text-sm text-zinc-600">
+        <p className="mt-1 text-sm text-tinta-suave">
           Las notificaciones están bloqueadas para esta app. Permítelas en los ajustes de notificaciones del celular y vuelve a abrirla.
         </p>
       )}
 
       {status === "unsupported" && (
-        <p className="mt-1 text-sm text-zinc-600">Este navegador no permite avisos. Abre el panel en Chrome (Android) o Safari (iPhone).</p>
+        <p className="mt-1 text-sm text-tinta-suave">Este navegador no permite avisos. Abre el panel en Chrome (Android) o Safari (iPhone).</p>
       )}
 
       {installEvent && (
@@ -170,7 +170,7 @@ export function NotificationsCard({ publicKey }: { publicKey: string }) {
         </button>
       )}
       <div aria-live="polite">
-        {info && <p className="mt-3 text-sm text-emerald-700">{info}</p>}
+        {info && <p className="mt-3 text-sm text-enlace">{info}</p>}
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       </div>
     </section>

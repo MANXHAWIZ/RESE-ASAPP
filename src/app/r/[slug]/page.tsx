@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getStore } from "@/lib/store";
 import { googleReviewUrl } from "@/lib/google";
 import { cleanEmployee } from "@/lib/slug";
+import { Simbolo } from "@/app/simbolo";
 import { ReviewCard } from "./review-card";
 
 export const metadata = {
@@ -28,11 +29,13 @@ async function ReviewContent({ params, searchParams }: PageProps<"/r/[slug]">) {
 
 export default function ReviewPage(props: PageProps<"/r/[slug]">) {
   return (
-    <main className="flex min-h-dvh flex-1 flex-col items-center justify-center bg-gradient-to-b from-emerald-50 to-zinc-100 px-4 py-10">
-      <Suspense fallback={<div className="h-96 w-full max-w-md animate-pulse rounded-3xl bg-white/70" />}>
+    <main className="flex min-h-dvh flex-1 flex-col items-center justify-center px-6 py-10">
+      <Suspense fallback={<div className="h-96 w-full max-w-md animate-pulse rounded-3xl bg-sobre/10" />}>
         <ReviewContent {...props} />
       </Suspense>
-      <p className="mt-6 text-xs text-zinc-400">Con tecnología de Reseñas App</p>
+      <p className="mt-10 flex items-center gap-2 text-sm text-sobre-suave">
+        <Simbolo className="size-6 text-sobre" /> Con tecnología de Reseñas App
+      </p>
     </main>
   );
 }

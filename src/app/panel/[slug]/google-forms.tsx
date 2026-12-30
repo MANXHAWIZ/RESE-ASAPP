@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { linkLocation, refreshReviews, type GoogleState } from "../google/actions";
 
-const button = "rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60";
+const button = "rounded-xl bg-marca px-4 py-2 text-sm font-semibold text-marca-tinta hover:opacity-90 disabled:opacity-60";
 
 export type LocationOption = { value: string; label: string };
 
@@ -11,9 +11,9 @@ export function LinkLocationForm({ slug, options }: { slug: string; options: Loc
   const [state, action, pending] = useActionState<GoogleState, FormData>(linkLocation.bind(null, slug), {});
   return (
     <form action={action} className="mt-4 grid gap-3">
-      <label className="grid gap-1 text-sm text-zinc-700">
+      <label className="grid gap-1 text-sm text-tinta">
         ¿Cuál es este negocio en Google?
-        <select name="location" required defaultValue="" className="w-full rounded-xl border border-zinc-300 bg-white p-3 text-zinc-900">
+        <select name="location" required defaultValue="" className="w-full rounded-xl border border-borde bg-white p-3 text-tinta">
           <option value="" disabled>Elige un negocio</option>
           {options.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>

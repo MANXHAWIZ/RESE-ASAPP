@@ -32,8 +32,8 @@ export async function GoogleReviews({ business, notice }: { business: Business; 
     );
   }
   return (
-    <section className="mt-8 rounded-2xl bg-white p-6 ring-1 ring-black/5">
-      <h2 className="mb-3 text-lg font-semibold text-zinc-800">Reseñas de Google</h2>
+    <section className="mt-8 rounded-3xl bg-tarjeta p-6">
+      <h2 className="mb-3 text-lg font-semibold text-tinta">Reseñas de Google</h2>
       {notice && NOTICES[notice] && <p role="alert" className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{NOTICES[notice]}</p>}
       {content}
     </section>
@@ -42,7 +42,7 @@ export async function GoogleReviews({ business, notice }: { business: Business; 
 
 async function sectionFor(business: Business): Promise<ReactNode> {
   if (!isGoogleConfigured()) {
-    return <p className="text-sm text-zinc-600">Aquí verás tus reseñas de Google cuando esté lista la conexión. Falta que Google apruebe el acceso.</p>;
+    return <p className="text-sm text-tinta-suave">Aquí verás tus reseñas de Google cuando esté lista la conexión. Falta que Google apruebe el acceso.</p>;
   }
   const store = getStore();
   if (business.googleLocation && business.googleConnectionId) {
@@ -52,7 +52,7 @@ async function sectionFor(business: Business): Promise<ReactNode> {
   if (connections.length === 0) {
     return (
       <>
-        <p className="text-sm text-zinc-600">Conecta la cuenta de Google que administra este negocio para ver aquí cada reseña.</p>
+        <p className="text-sm text-tinta-suave">Conecta la cuenta de Google que administra este negocio para ver aquí cada reseña.</p>
         <ConnectLink slug={business.slug} label="Conectar con Google" />
       </>
     );
@@ -76,7 +76,7 @@ async function sectionFor(business: Business): Promise<ReactNode> {
       {options.length > 0 ? (
         <LinkLocationForm slug={business.slug} options={options} />
       ) : (
-        failed.length === 0 && <p className="text-sm text-zinc-600">La cuenta conectada no administra ningún negocio en Google.</p>
+        failed.length === 0 && <p className="text-sm text-tinta-suave">La cuenta conectada no administra ningún negocio en Google.</p>
       )}
       <ConnectLink slug={business.slug} label="Conectar otra cuenta de Google" />
     </>
@@ -86,7 +86,7 @@ async function sectionFor(business: Business): Promise<ReactNode> {
 function ConnectLink({ slug, label }: { slug: string; label: string }) {
   // <a> y no <Link>: esta ruta sale hacia Google y no se debe precargar.
   return (
-    <a href={`/panel/google/connect?negocio=${slug}`} className="mt-4 inline-block rounded-xl border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-800 hover:bg-zinc-50">
+    <a href={`/panel/google/connect?negocio=${slug}`} className="mt-4 inline-block rounded-xl border border-borde px-4 py-2 text-sm font-semibold text-tinta hover:bg-relleno">
       {label}
     </a>
   );
@@ -98,37 +98,37 @@ function ReviewList({ business, reviews }: { business: Business; reviews: Google
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           {business.googleRating !== null && (
-            <p className="text-2xl font-bold text-zinc-900">
-              {ratingFmt.format(business.googleRating)} <span className="text-amber-500" aria-hidden>★</span>
-              <span className="ml-2 text-sm font-normal text-zinc-500">{business.googleReviewCount} reseñas</span>
+            <p className="text-2xl font-bold text-tinta">
+              {ratingFmt.format(business.googleRating)} <span className="text-estrella" aria-hidden>★</span>
+              <span className="ml-2 text-sm font-normal text-tinta-suave">{business.googleReviewCount} reseñas</span>
             </p>
           )}
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-tinta-suave">
             {business.googleSyncedAt ? `Actualizado: ${dateTimeFmt.format(new Date(business.googleSyncedAt))}` : "Aún no se han traído las reseñas."}
           </p>
         </div>
         <RefreshForm slug={business.slug} />
       </div>
       {reviews.length === 0 ? (
-        business.googleSyncedAt && <p className="mt-4 text-zinc-500">Este negocio aún no tiene reseñas en Google.</p>
+        business.googleSyncedAt && <p className="mt-4 text-tinta-suave">Este negocio aún no tiene reseñas en Google.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-zinc-100">
+        <ul className="mt-4 divide-y divide-borde/60">
           {reviews.map((r) => (
             <li key={r.reviewId} className="py-4">
-              <div className="flex flex-wrap items-center gap-x-3 text-sm text-zinc-500">
-                <span role="img" aria-label={`${r.rating} de 5 estrellas`} className="text-amber-500">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
-                <span className="font-medium text-zinc-800">{r.author ?? "Usuario de Google"}</span>
+              <div className="flex flex-wrap items-center gap-x-3 text-sm text-tinta-suave">
+                <span role="img" aria-label={`${r.rating} de 5 estrellas`} className="text-estrella">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                <span className="font-medium text-tinta">{r.author ?? "Usuario de Google"}</span>
                 <span>{dateFmt.format(new Date(r.createdAt))}</span>
                 {!r.reply && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">Sin responder</span>}
               </div>
-              <p className="mt-1 whitespace-pre-wrap text-zinc-900">{r.comment ?? <span className="text-zinc-500">Solo dejó estrellas.</span>}</p>
-              {r.reply && <p className="mt-2 whitespace-pre-wrap rounded-xl bg-zinc-50 p-3 text-sm text-zinc-700">Tu respuesta: {r.reply}</p>}
+              <p className="mt-1 whitespace-pre-wrap text-tinta">{r.comment ?? <span className="text-tinta-suave">Solo dejó estrellas.</span>}</p>
+              {r.reply && <p className="mt-2 whitespace-pre-wrap rounded-xl bg-relleno p-3 text-sm text-tinta">Tu respuesta: {r.reply}</p>}
             </li>
           ))}
         </ul>
       )}
       {(business.googleReviewCount ?? 0) > reviews.length && reviews.length > 0 && (
-        <p className="mt-2 text-xs text-zinc-500">Mostrando las {reviews.length} más recientes.</p>
+        <p className="mt-2 text-xs text-tinta-suave">Mostrando las {reviews.length} más recientes.</p>
       )}
       <ConnectLink slug={business.slug} label="Volver a conectar Google" />
     </>

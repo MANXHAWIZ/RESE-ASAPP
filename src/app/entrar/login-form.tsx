@@ -10,18 +10,18 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="a" value={next} />
       {/* Para que el celular ofrezca guardar la contraseña. */}
       <input type="text" name="username" autoComplete="username" value="panel" readOnly hidden />
-      <label className="grid gap-1 text-sm text-zinc-700">
+      <label className="grid gap-1 text-sm text-sobre">
         Contraseña del panel
         <input
           name="password"
           type="password"
           required
           autoComplete="current-password"
-          className="w-full rounded-xl border border-zinc-300 bg-white p-3 text-base text-zinc-900 focus:border-emerald-600 focus:outline-none"
+          className="w-full rounded-xl border border-borde bg-tarjeta p-3 text-base text-tinta focus:outline-none focus-visible:ring-4 focus-visible:ring-acento"
         />
       </label>
-      {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
-      <button disabled={pending} className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+      {state.error && <p role="alert" className="rounded-xl bg-tarjeta p-3 text-sm text-red-700">{state.error}</p>}
+      <button disabled={pending} className="rounded-xl bg-acento px-5 py-3 font-semibold text-acento-tinta hover:opacity-90 disabled:opacity-60">
         {pending ? "Entrando…" : "Entrar"}
       </button>
     </form>

@@ -37,12 +37,12 @@ export function ReviewCard({ slug, businessName, googleUrl, employee }: Props) {
   const shown = hover || rating;
 
   return (
-    <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl ring-1 ring-black/5 sm:p-8">
-      <p className="text-center text-sm font-medium uppercase tracking-wide text-emerald-700">Tu opinión cuenta</p>
-      <h1 className="mt-1 text-center text-2xl font-bold text-zinc-900">{businessName}</h1>
+    <div className="w-full max-w-md">
+      <p className="text-center font-medium text-sobre-suave">Tu opinión cuenta</p>
+      <h1 className="mt-2 text-balance text-center font-titulo text-5xl font-bold leading-[1.02] tracking-tight">{businessName}</h1>
 
-      <p className="mt-6 text-center text-lg text-zinc-700">¿Cómo fue tu experiencia?</p>
-      <div className="mt-3 flex justify-center gap-1" role="radiogroup" aria-label="Calificación" onMouseLeave={() => setHover(0)}>
+      <p className="mt-10 text-center text-xl">¿Cómo fue tu experiencia?</p>
+      <div className="mt-4 flex justify-between" role="radiogroup" aria-label="Calificación" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -52,16 +52,16 @@ export function ReviewCard({ slug, businessName, googleUrl, employee }: Props) {
             aria-label={`${n} ${n === 1 ? "estrella" : "estrellas"}`}
             onClick={() => setRating(n)}
             onMouseEnter={() => setHover(n)}
-            className="p-1 text-4xl leading-none transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded"
+            className="flex-1 rounded-xl p-1 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-acento motion-reduce:transition-none"
           >
-            <span className={n <= shown ? "text-amber-400" : "text-zinc-300"}>★</span>
+            <Star on={n <= shown} />
           </button>
         ))}
       </div>
-      <p className="mt-1 h-5 text-center text-sm text-zinc-500">{LABELS[shown]}</p>
+      <p className="mt-2 h-7 text-center text-lg font-semibold">{LABELS[shown]}</p>
 
       {rating > 0 && (
-        <p className="mt-2 text-center text-zinc-700">
+        <p className="mt-2 text-balance text-center text-sobre-suave">
           ¡Gracias! Cuéntale a otros cómo te fue: tu reseña en Google nos ayuda muchísimo.
         </p>
       )}
@@ -72,25 +72,25 @@ export function ReviewCard({ slug, businessName, googleUrl, employee }: Props) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track(slug, "google_click", employee)}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-4 text-lg font-semibold text-white shadow hover:bg-emerald-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300"
+        className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-acento px-5 py-5 text-lg font-bold text-acento-tinta hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-sobre"
       >
         <GoogleG /> Dejar reseña en Google
       </a>
 
-      <div className="mt-6 border-t border-zinc-100 pt-4">
+      <div className="mt-5">
         {state.status === "ok" ? (
-          <p className="text-center text-sm text-emerald-700">Recibimos tu mensaje. ¡Gracias por ayudarnos a mejorar!</p>
+          <p className="rounded-2xl bg-tarjeta p-4 text-center text-tinta">Recibimos tu mensaje. ¡Gracias por ayudarnos a mejorar!</p>
         ) : !showForm ? (
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="w-full text-center text-sm text-zinc-500 underline underline-offset-4 hover:text-zinc-800"
+            className="w-full py-3 text-center text-sobre underline underline-offset-4"
           >
             ¿Quieres contarnos algo en privado?
           </button>
         ) : (
-          <form action={formAction} className="space-y-3">
-            <p className="text-sm text-zinc-600">
+          <form action={formAction} className="space-y-3 rounded-3xl bg-tarjeta p-5 text-tinta">
+            <p className="text-sm text-tinta-suave">
               Este mensaje solo lo ve el negocio. Puedes dejar también tu reseña pública en Google cuando quieras.
             </p>
             <input type="hidden" name="slug" value={slug} />
@@ -103,20 +103,20 @@ export function ReviewCard({ slug, businessName, googleUrl, employee }: Props) {
               maxLength={2000}
               rows={4}
               placeholder="¿Qué podemos mejorar?"
-              className="w-full rounded-xl border border-zinc-300 p-3 text-zinc-900 focus:border-emerald-600 focus:outline-none"
+              className="w-full rounded-xl border border-borde bg-white p-3 text-tinta focus:border-marca focus:outline-none"
             />
             <input
               type="text"
               name="contact"
               maxLength={200}
               placeholder="Tu WhatsApp o correo (opcional)"
-              className="w-full rounded-xl border border-zinc-300 p-3 text-zinc-900 focus:border-emerald-600 focus:outline-none"
+              className="w-full rounded-xl border border-borde bg-white p-3 text-tinta focus:border-marca focus:outline-none"
             />
             {state.status === "error" && <p className="text-sm text-red-600">{state.message}</p>}
             <button
               type="submit"
               disabled={pending}
-              className="w-full rounded-xl border border-zinc-300 px-4 py-3 font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-60"
+              className="w-full rounded-xl bg-marca px-4 py-3 font-semibold text-marca-tinta hover:opacity-90 disabled:opacity-60"
             >
               {pending ? "Enviando…" : "Enviar mensaje privado"}
             </button>
@@ -124,6 +124,15 @@ export function ReviewCard({ slug, businessName, googleUrl, employee }: Props) {
         )}
       </div>
     </div>
+  );
+}
+
+function Star({ on }: { on: boolean }) {
+  const paint = on ? "fill-acento stroke-acento" : "fill-sobre stroke-sobre opacity-25";
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" className={`mx-auto w-full max-w-16 ${paint}`} strokeWidth="14" strokeLinejoin="round">
+      <path d="M50 14L61 36L85 39.5L67.5 56.5L72 81L50 69L28 81L32.5 56.5L15 39.5L39 36Z" />
+    </svg>
   );
 }
 
